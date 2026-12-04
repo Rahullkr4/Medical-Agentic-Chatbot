@@ -49,5 +49,23 @@ This project is a functional tutorial scaffold, not a production medical device.
 
 The historical book may contain obsolete clinical advice; model instructions do not guarantee safety. Images can be described but cannot confirm or rule out disease. This software does not make diagnoses.
 
-## Attribution and assets
+## License and assets
 Adapted from [entbappy/Medical-Agentic-Chatbot](https://github.com/entbappy/Medical-Agentic-Chatbot) under Apache-2.0. The README has been modified. The reference PDF, architecture image and pre-existing SQLite memory files are not included. Create the data directory and supply a lawfully obtained reference PDF before ingestion. Do not use real patient data.
+
+## 🌟 About
+
+Hi there! I'm **Rahul Kumar**, an aspiring AI Engineer, Data Analyst, and Data Engineer with a passion for Artificial Intelligence, Generative AI, and data-driven technologies.
+
+I enjoy exploring Python, SQL, LangChain, LangGraph, Large Language Models (LLMs), and Retrieval-Augmented Generation (RAG) to understand intelligent systems and solve real-world problems.
+
+This project reflects my commitment to continuous learning and exploring modern AI technologies, intelligent automation, and industry best practices.
+
+I'm currently focused on strengthening my technical skills, building practical portfolio projects, and preparing for opportunities in Artificial Intelligence, Generative AI, and Data Engineering.
+
+### 🔗 Connect With Me
+
+- **GitHub:** [Rahullkr4](https://github.com/Rahullkr4)
+
+---
+
+⭐ If you find this project useful, consider giving it a star!
