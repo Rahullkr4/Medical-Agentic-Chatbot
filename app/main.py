@@ -205,6 +205,7 @@ def inspect_image(data):
     return result.choices[0].message.content or ""
 
 
+@app.get("/chat", response_class=HTMLResponse)
 @app.get("/", response_class=HTMLResponse)
 def home():
     return (
