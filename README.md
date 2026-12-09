@@ -36,11 +36,11 @@ The web interface supports speech-to-text and optional image observations.
 
 ## Live Demo
 
-**[▶ Try MedGuide AI](https://medical-agentic-chatbot-f1fk.onrender.com/)**
+**[▶ Try MedAgent AI](https://medical-agentic-chatbot-f1fk.onrender.com/)**
 
 Try asking: **What does the heart do?**
 
-![MedGuide AI live demo showing an answer with a PDF reference](docs/medguide-demo.png)
+![MedAgent AI live conversation workspace](docs/Screenshot_9-12-2026_22841_medical-agentic-chatbot-f1fk.onrender.com.jpeg)
 
 ## 🏗️ System Architecture
 
