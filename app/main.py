@@ -1,7 +1,9 @@
 
 import base64
 import io
+import hmac
 import secrets
+import time
 
 from pathlib import Path
 from uuid import uuid4
@@ -11,6 +13,8 @@ from fastapi import (
     File,
     Header,
     HTTPException,
+    Request,
+    Response,
     UploadFile
 )
 
@@ -65,16 +69,75 @@ class ChatRequest(BaseModel):
     image_data: str | None = None
 
 
-def auth(authorization):
-    if settings.api_token:
-        if not secrets.compare_digest(
-            authorization or "",
-            f"Bearer {settings.api_token}"
-        ):
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid API token"
-            )
+SESSION_COOKIE = "__Host-medguide_session"
+SESSION_DURATION = 30 * 24 * 60 * 60
+SESSION_HEADER = "X-MedGuide-Session"
+
+
+def is_api_token(authorization: str | None) -> bool:
+    return bool(settings.api_token) and secrets.compare_digest(
+        (authorization or "").encode(), f"Bearer {settings.api_token}".encode()
+    )
+
+
+def session_signature(payload: str) -> str:
+    return hmac.digest(
+        settings.api_token.encode(),
+        f"medguide-browser-session-v1:{payload}".encode(),
+        "sha256",
+    ).hex()
+
+
+def valid_browser_session(request: Request) -> bool:
+    # This header cannot be set by a cross-origin web form. CORS does not allow it.
+    if request.headers.get(SESSION_HEADER) != "1":
+        return False
+    cookie = request.cookies.get(SESSION_COOKIE, "")
+    if len(cookie) > 160 or not cookie.isascii():
+        return False
+    try:
+        payload, signature = cookie.rsplit(".", 1)
+        expiry, nonce = payload.split(".", 1)
+        return bool(nonce) and int(expiry) > time.time() and secrets.compare_digest(
+            signature, session_signature(payload)
+        )
+    except ValueError:
+        return False
+
+
+def auth(request: Request, authorization: str | None):
+    if settings.api_token and not (
+        is_api_token(authorization) or valid_browser_session(request)
+    ):
+        raise HTTPException(401, "Invalid API token")
+
+
+@app.post("/api/session", status_code=204)
+def remember_browser(
+    request: Request,
+    authorization: str | None = Header(default=None),
+):
+    if request.headers.get(SESSION_HEADER) != "1" or not is_api_token(authorization):
+        raise HTTPException(401, "Invalid API token")
+    payload = f"{int(time.time()) + SESSION_DURATION}.{secrets.token_urlsafe(24)}"
+    response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+    response.set_cookie(
+        SESSION_COOKIE, f"{payload}.{session_signature(payload)}",
+        max_age=SESSION_DURATION, path="/", secure=True, httponly=True,
+        samesite="strict",
+    )
+    return response
+
+
+@app.delete("/api/session", status_code=204)
+def forget_browser(request: Request):
+    if request.headers.get(SESSION_HEADER) != "1":
+        raise HTTPException(403, "Browser request header required")
+    response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+    response.delete_cookie(
+        SESSION_COOKIE, path="/", secure=True, httponly=True, samesite="strict"
+    )
+    return response
 
 
 def inspect_image(data):
@@ -164,6 +227,7 @@ def health():
 
 @app.post("/api/chat")
 def chat(
+    request: Request,
     payload: ChatRequest,
     authorization: str | None = Header(default=None),
     conversation_id: str | None = Header(
@@ -171,7 +235,7 @@ def chat(
         alias="X-Conversation-ID"
     )
 ):
-    auth(authorization)
+    auth(request, authorization)
 
     if not settings.groq_api_key or not settings.pinecone_api_key:
         raise HTTPException(
@@ -254,10 +318,11 @@ def chat(
 
 @app.post("/api/transcribe")
 async def transcribe(
+    request: Request,
     file: UploadFile = File(...),
     authorization: str | None = Header(default=None)
 ):
-    auth(authorization)
+    auth(request, authorization)
 
     data = await file.read(10_000_001)
 
@@ -291,10 +356,11 @@ async def transcribe(
 
 @app.post("/api/speak")
 def speak(
+    request: Request,
     payload: dict,
     authorization: str | None = Header(default=None)
 ):
-    auth(authorization)
+    auth(request, authorization)
 
     raise HTTPException(
         503,

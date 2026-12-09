@@ -1,6 +1,25 @@
 const $=id=>document.getElementById(id);
 let history=[], imageData=null, recorder=null, audioChunks=[], cameraStream=null, lastAnswer='';
-const headers=()=>{const h={};const token=$('token').value.trim();if(token)h.Authorization=`Bearer ${token}`;return h};
+const headers=()=>{const h={'X-MedGuide-Session':'1'};const token=$('token').value.trim();if(token)h.Authorization=`Bearer ${token}`;return h};
+$('remember').onclick=async()=>{
+  if(!$('token').value.trim()){$('access-status').textContent='Enter your private demo token first.';return}
+  $('remember').disabled=true;
+  try {
+    const response=await fetch('/api/session',{method:'POST',headers:headers()});
+    if(!response.ok)throw new Error('Could not sign in. Check the token and try again.');
+    $('token').value='';
+    $('access-status').textContent='Remembered on this browser for 30 days.';
+  } catch(error) {$('access-status').textContent=error.message}
+  finally {$('remember').disabled=false}
+};
+$('forget').onclick=async()=>{
+  try {
+    const response=await fetch('/api/session',{method:'DELETE',headers:{'X-MedGuide-Session':'1'}});
+    if(!response.ok)throw new Error('Could not sign out. Try again.');
+    $('token').value='';
+    $('access-status').textContent='This browser has been signed out.';
+  } catch(error) {$('access-status').textContent=error.message}
+};
 function bubble(text,kind='bot',sources=[]){const el=document.createElement('article');el.className=kind;el.textContent=text;if(sources.length){const s=document.createElement('div');s.className='sources';s.textContent='Sources: '+sources.slice(0,8).map(x=>x.type==='pdf'?`PDF page ${x.page}`:x.url).join(' | ');el.appendChild(s)}$('messages').appendChild(el);$('messages').scrollTop=$('messages').scrollHeight;return el}
 async function check(){try{const r=await fetch('/api/health');const d=await r.json();$('status').textContent=d.configured?'● Connected':'⚠ Configure API keys'}catch{$('status').textContent='● Server offline'}}check();
 function setImage(file){if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5e6){alert('Use PNG/JPEG/WebP under 5MB');return}const reader=new FileReader();reader.onload=()=>{imageData=reader.result;$('thumbnail').src=imageData;$('preview').hidden=false};reader.readAsDataURL(file)}

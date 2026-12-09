@@ -1,6 +1,6 @@
 # 🩺 Medical Agentic Chatbot
 
-[Live demo on Render](https://medical-agentic-chatbot-f1fk.onrender.com/). The site opens publicly; sending a message requires a private demo access token.
+[Live demo on Render](https://medical-agentic-chatbot-f1fk.onrender.com/). The site opens publicly; sending a message requires a private demo access token. On your own device, open **API access**, enter your token, and click **Remember this browser** to stay signed in for 30 days. **Forget this browser** signs out of this device.
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-Agentic_AI-1C3C3C?style=for-the-badge)
