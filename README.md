@@ -234,6 +234,14 @@ Never expose or commit API credentials to GitHub.
 
 ### 5️⃣ Prepare the Knowledge Base
 
+For a quick demo with non-patient sample data, run:
+
+```bash
+python ingest.py --pdf docs/demo-reference.pdf
+```
+
+To use your own source instead:
+
 Create a `data` directory and place your lawfully obtained
 medical reference PDF inside it.
 
@@ -406,7 +414,8 @@ with documentation customized for this learning portfolio.
 The original reference PDF, architecture image, and pre-existing
 SQLite memory files are not included.
 
-Local execution and deployment have not yet been verified.
+The web app and demo PDF ingestion have been smoke-tested locally with
+mocked provider calls. Live provider access and deployment are not verified.
 
 ---
 
