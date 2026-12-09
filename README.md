@@ -1,6 +1,5 @@
 # 🩺 Medical Agentic Chatbot
 
-[Live demo on Render](https://medical-agentic-chatbot-f1fk.onrender.com/). 
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-Agentic_AI-1C3C3C?style=for-the-badge)
