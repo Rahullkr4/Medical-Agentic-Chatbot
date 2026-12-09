@@ -40,6 +40,7 @@ The web interface supports speech-to-text and optional image observations.
 
 Try asking: **What does the heart do?**
 
+![MedGuide AI live demo showing an answer with a PDF reference](docs/medguide-demo.png)
 
 ## 🏗️ System Architecture
 
