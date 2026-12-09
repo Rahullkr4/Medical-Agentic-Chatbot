@@ -2,7 +2,6 @@
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-Agentic_AI-1C3C3C?style=for-the-badge)
-![OpenAI](https://img.shields.io/badge/OpenAI-LLMs-412991?style=for-the-badge&logo=openai)
 ![Pinecone](https://img.shields.io/badge/Pinecone-Vector_Database-000000?style=for-the-badge)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=for-the-badge)
@@ -10,7 +9,7 @@
 An educational AI-powered medical information assistant that
 combines Agentic AI, Retrieval-Augmented Generation (RAG),
 vector search, and multimodal capabilities using LangGraph,
-OpenAI, Pinecone, and FastAPI.
+Groq, Pinecone, and FastAPI.
 
 ---
 
@@ -26,8 +25,7 @@ embeddings. When relevant document context is unavailable,
 the workflow can use Tavily web search as an external
 information retrieval mechanism.
 
-The application also supports image observations, speech-to-text,
-and text-to-speech through an interactive web interface.
+The web interface supports speech-to-text and optional image observations.
 
 > This project is intended for educational and research purposes
 > only. It is not a clinically validated diagnostic system or
@@ -56,7 +54,7 @@ flowchart TD
 flowchart LR
     A[Medical Reference PDF] --> B[Text Extraction]
     B --> C[Text Chunking]
-    C --> D[OpenAI Embeddings]
+    C --> D[Pinecone Inference Embeddings]
     D --> E[Pinecone Vector Database]
 ```
 
@@ -68,14 +66,13 @@ flowchart LR
 - Retrieval-Augmented Generation (RAG)
 - Semantic search and vector-based retrieval
 - Medical reference document processing
-- OpenAI embedding integration
+- Pinecone Inference embeddings
 - Pinecone vector database integration
 - Conditional routing for knowledge retrieval
 - Optional Tavily web search fallback
 - Context-aware LLM response generation
 - Multimodal image observations
 - Speech-to-text using Whisper
-- Text-to-speech capabilities
 - Interactive browser-based interface
 - FastAPI backend and API documentation
 
@@ -86,14 +83,14 @@ flowchart LR
 | Category | Technologies |
 |---|---|
 | Programming Language | Python |
-| Generative AI | OpenAI, Large Language Models |
+| Generative AI | Groq (`openai/gpt-oss-20b` by default) |
 | Agentic AI Framework | LangGraph |
 | Knowledge Retrieval | Retrieval-Augmented Generation (RAG) |
 | Vector Database | Pinecone |
-| Embedding Model | text-embedding-3-small |
+| Embedding Model | multilingual-e5-large |
 | Search Integration | Tavily API |
 | Backend Framework | FastAPI |
-| Multimodal AI | Image Observations, Whisper, TTS |
+| Multimodal AI | Optional image observations and Whisper transcription |
 | API Integration | REST APIs |
 | Frontend | HTML, CSS, JavaScript |
 | Version Control | Git, GitHub |
@@ -110,7 +107,7 @@ readable text and divide it into smaller chunks.
 ### 2. Vector Embeddings
 
 The extracted text chunks are converted into numerical
-representations using OpenAI embedding models.
+representations using Pinecone Inference.
 
 ### 3. Knowledge Storage
 
@@ -135,8 +132,8 @@ context and the user's query.
 
 ### 7. Multimodal Interaction
 
-The application supports image observations, speech input,
-and audio responses through its web interface.
+The application supports speech input and optional image observations.
+Server-side text-to-speech is disabled.
 
 ---
 
@@ -179,7 +176,7 @@ reference document before running the ingestion pipeline.
 
 - Python 3.11 or 3.12
 - Git
-- OpenAI API Key
+- Groq API key
 - Pinecone API Key
 - Tavily API Key (optional)
 - Internet connection
@@ -229,15 +226,9 @@ pip install -r requirements.txt
 
 ### 4️⃣ Configure Environment Variables
 
-Create a `.env` file in the project root directory.
-
-```env
-OPENAI_API_KEY=your_openai_api_key
-PINECONE_API_KEY=your_pinecone_api_key
-TAVILY_API_KEY=your_tavily_api_key
-```
-
-Refer to `app/config.py` for additional configuration options.
+Copy [`.env.example`](.env.example) to `.env` in the project root.
+Set `GROQ_API_KEY` and `PINECONE_API_KEY`; `TAVILY_API_KEY` is optional.
+`PINECONE_INDEX` should point to your compatible index.
 
 Never expose or commit API credentials to GitHub.
 
@@ -260,14 +251,15 @@ The ingestion process extracts text, creates embeddings,
 and stores them in a Pinecone serverless index.
 
 The default embedding model is `text-embedding-3-small`,
-which uses 1536-dimensional vectors.
+which uses 1024-dimensional vectors. Check that your existing Pinecone
+index uses 1024 dimensions and the cosine metric before ingesting.
 
 Embedding generation may incur API charges.
 
 ### 6️⃣ Run the Application
 
 ```bash
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Open the application in your browser:
@@ -299,9 +291,8 @@ http://127.0.0.1:8000/docs
 | Capability | Description |
 |---|---|
 | Text Interaction | Accepts natural language queries |
-| Image Observations | Generates descriptive observations from uploaded images |
+| Image Observations | Available when `GROQ_VISION_MODEL` is configured |
 | Speech-to-Text | Converts spoken input into text using Whisper |
-| Text-to-Speech | Converts generated responses into audio |
 | Knowledge Retrieval | Retrieves relevant document context |
 
 Image observations are educational and cannot confirm
