@@ -1,5 +1,7 @@
 # 🩺 Medical Agentic Chatbot
 
+[Live demo on Render](https://medical-agentic-chatbot-f1fk.onrender.com/). The site opens publicly; sending a message requires a private demo access token.
+
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-Agentic_AI-1C3C3C?style=for-the-badge)
 ![Pinecone](https://img.shields.io/badge/Pinecone-Vector_Database-000000?style=for-the-badge)
@@ -414,8 +416,7 @@ with documentation customized for this learning portfolio.
 The original reference PDF, architecture image, and pre-existing
 SQLite memory files are not included.
 
-The web app and demo PDF ingestion have been smoke-tested locally with
-mocked provider calls. Live provider access and deployment are not verified.
+The web app is deployed on Render. Its health endpoint and token protection were verified, and the deployed chatbot returned an answer in an authenticated test.
 
 ---
 
